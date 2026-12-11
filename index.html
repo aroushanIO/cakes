@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bakery Demand Forecasting</title>
+  <meta name="description" content="Demand forecasting, inventory planning and online ordering for a small bakery-café. Graduate industry practicum project.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+  <style>
+    :root {
+      --bg: #f6f7fa; --card: #ffffff; --ink: #1f2a44; --muted: #5a6478; --line: #e3e7ee;
+      --blue: #2f6db5; --blue-soft: #e8eef7; --navy: #1f2a44; --orange: #c26b2b;
+      --radius: 14px; --max: 1080px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 Inter, system-ui, sans-serif; }
+    a { color: var(--blue); }
+    img { max-width: 100%; height: auto; display: block; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 16px; }
+
+    header.hero { background: var(--navy); color: #fff; padding: 56px 0 48px; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #9fb6dc; }
+    h1, h2 { font-family: "Source Serif 4", Georgia, serif; line-height: 1.2; }
+    h1 { font-size: clamp(32px, 5vw, 52px); margin: 10px 0 14px; max-width: 18ch; }
+    .tagline { font-size: clamp(17px, 2vw, 20px); color: #d8e2f2; max-width: 60ch; margin: 0; }
+    .draft { margin-top: 22px; display: inline-block; font-size: 13px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 6px 14px; color: #e3eaf6; }
+
+    nav.toc { position: sticky; top: 0; z-index: 5; background: rgba(246,247,250,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+    nav.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: none; }
+    nav.toc a { white-space: nowrap; text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 500; padding: 6px 12px; border-radius: 999px; }
+    nav.toc a:hover { background: var(--blue-soft); color: var(--ink); }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: -28px auto 0; position: relative; }
+    .stat { background: var(--card); border-radius: var(--radius); padding: 20px 22px; box-shadow: 0 6px 24px rgba(31,42,68,.08); }
+    .stat b { display: block; font-size: 34px; line-height: 1.1; color: var(--blue); font-weight: 700; }
+    .stat span { font-size: 14px; color: var(--muted); }
+
+    section { padding: 56px 0 8px; }
+    .label { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); }
+    h2 { font-size: clamp(26px, 3.4vw, 36px); margin: 8px 0 16px; }
+    h3 { font-size: 20px; margin: 0 0 4px; }
+    .owner { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+    p { margin: 0 0 14px; max-width: 70ch; }
+    .card { background: var(--card); border-radius: var(--radius); padding: 24px; border: 1px solid var(--line); }
+    figure { margin: 20px 0 8px; }
+    figure .frame { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; overflow: hidden; }
+    figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+    .pieces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 20px; }
+    .piece { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+    .piece .n { font-size: 12px; font-weight: 700; color: var(--blue); letter-spacing: .1em; }
+    .piece h3 { font-size: 17px; margin: 6px 0; }
+    .piece p { font-size: 14px; color: var(--muted); margin: 0; }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    ul.clean { padding-left: 20px; margin: 0 0 14px; }
+    ul.clean li { margin-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: var(--blue-soft); font-weight: 600; }
+    tr:last-child td { border-bottom: 0; }
+    .table-scroll { overflow-x: auto; }
+    .formula { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .callout { background: var(--blue-soft); border-left: 4px solid var(--blue); border-radius: 0 var(--radius) var(--radius) 0; padding: 16px 20px; margin: 18px 0; }
+    .todo { border: 1.5px dashed #c9cfda; border-radius: var(--radius); padding: 18px 20px; color: var(--muted); font-size: 14px; background: #fbfcfd; }
+    .btn { display: inline-block; background: var(--blue); color: #fff; text-decoration: none; font-weight: 600; padding: 10px 18px; border-radius: 999px; font-size: 15px; }
+    .btn:hover { background: #255a97; }
+
+    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 22px 0 8px; }
+    .shots figure { margin: 0; }
+    .shots .frame { padding: 0; }
+    .shots a { display: block; }
+    .shots figcaption b { color: var(--ink); }
+    .steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 14px; }
+    .steps li { position: relative; padding-left: 34px; margin-bottom: 10px; max-width: 70ch; }
+    .steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+    .terms { font-size: 14px; color: var(--muted); margin-top: 12px; }
+    .terms b { color: var(--ink); }
+
+    .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .person { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+    .person b { display: block; }
+    .person span { font-size: 14px; color: var(--muted); }
+    footer { margin-top: 56px; padding: 28px 0 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+    @media (max-width: 860px) {
+      .pieces { grid-template-columns: 1fr 1fr; }
+      .grid2, .team, .shots { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .stats, .pieces { grid-template-columns: 1fr; }
+      .stats { margin-top: -20px; }
+      header.hero { padding: 40px 0 44px; }
+      section { padding-top: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Industry practicum · Analytics</div>
+      <h1>Bakery Demand Forecasting and Inventory Analytics</h1>
+      <p class="tagline">A simple weekly forecast, a phone stock scanner, a few replenishment rules and an online ordering site give a small bakery-café data-driven answers to “what do we bake, what do we buy, and when?”</p>
+      <span class="draft">Draft · private until our partner approves publication</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="stats" aria-label="Key numbers">
+      <div class="stat"><b>36.9%</b><span>forecast error (WAPE) with our top-down model</span></div>
+      <div class="stat"><b>−10 pts</b><span>error compared with repeating last week’s sales (47.2%)</span></div>
+      <div class="stat"><b>5 pieces</b><span>forecast, stock scanner, inventory rules, dashboard and ordering site</span></div>
+    </div>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <div class="wrap">
+      <a href="#summary">Summary</a>
+      <a href="#problem">Problem</a>
+      <a href="#data">Data</a>
+      <a href="#capture">Inventory Capture</a>
+      <a href="#method">Methodology</a>
+      <a href="#results">Results</a>
+      <a href="#next">Next steps</a>
+      <a href="#team">Team</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section id="summary">
+      <div class="label">60-second summary</div>
+      <h2>From chat-thread orders and gut feel to a weekly plan</h2>
+      <p>Small food businesses rarely have a data team. Our partner, a small bakery and café, decided how much to bake and what to buy from experience, and counted stock on paper, and took custom cake orders through calls, texts and chat messages. That meant wasted product on slow days, sold-out items on busy ones, and orders that were easy to lose.</p>
+      <figure>
+        <div class="frame"><img src="docs/figures/intro-before-after.svg" alt="Before: orders spread across calls, texts and chats, and purchasing by intuition. After: a website feeds one order database, a weekly forecast drives bake and buy plans, and a dashboard shows it all." width="1000" height="300"></div>
+        <figcaption>Fig. 1 · What changes for the business.</figcaption>
+      </figure>
+      <div class="pieces">
+        <div class="piece"><div class="n">01</div><h3>Demand forecast</h3><p>Weekly units for each best-selling item, with a likely range and a green, amber or red rating.</p></div>
+        <div class="piece"><div class="n">02</div><h3>Inventory Capture</h3><p>A phone scan replaces a paper stock count, one clean row per scan.</p></div>
+        <div class="piece"><div class="n">03</div><h3>Inventory rules</h3><p>A replenishment policy for each ingredient class, turned into shopping lists.</p></div>
+        <div class="piece"><div class="n">04</div><h3>Dashboard</h3><p>Sales trends and what to prepare, in one view for the owner.</p></div>
+        <div class="piece"><div class="n">05</div><h3>Ordering site</h3><p>Custom cake orders arrive structured, with a two-factor admin portal.</p></div>
+      </div>
+    </section>
+
+    <section id="problem">
+      <div class="label">CAP domains I–II · Business and analytics framing</div>
+      <h2>Growth made gut-feel planning risky</h2>
+      <div class="grid2">
+        <div>
+          <p>Overproduction means waste and underproduction means lost sales, while staffing doesn’t follow real demand. Ingredients were bought on informal minimums with no records, and the owner’s decorating time, not oven capacity, limited how many custom orders could be accepted.</p>
+          <div class="callout"><strong>Research question.</strong> Can a forecast built from the business’s own point-of-sale history give the owners practical, day-to-day guidance on production, inventory and staffing?</div>
+        </div>
+        <div class="card">
+          <h3>Business needs</h3>
+          <ul class="clean">
+            <li>One place to track every order and its pickup date</li>
+            <li>A demand forecast for the café’s main items</li>
+            <li>Structured data for buying supplies on time</li>
+            <li>A clear view of busy and slow periods for staffing</li>
+          </ul>
+          <p style="font-size:14px;color:var(--muted);margin:0">Framed with a consulting-case structure (clarify, structure, recommend) and a four-step system-design process (scope, design, deep dive, wrap-up).</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="data">
+      <div class="label">CAP domain III · Data</div>
+      <h2>Two proprietary sources and one new one we built</h2>
+      <p>In collaboration with a small bakery-café, we worked with data provided by the owners. None of it is published here.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Source</th><th>What it covers</th><th>Used for</th></tr></thead>
+          <tbody>
+            <tr><td>Café point-of-sale export</td><td>About 18,000 sales lines over 20 months, more than 100 menu items in 15 categories</td><td>Weekly forecast, sales patterns</td></tr>
+            <tr><td>Recipe and ingredient file</td><td>Ingredient list and measured recipes for the custom cake flavors</td><td>Ingredient planning</td></tr>
+            <tr><td>Stock scans (new)</td><td>One row per scan from the Inventory Capture app</td><td>Inventory rules, production plan</td></tr>
+            <tr><td>Website orders (new)</td><td>Structured custom cake orders from the site we built</td><td>Future forecasting of custom orders</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:18px"><strong>Preparation.</strong> Sales were aggregated into an item-by-week panel and zero-filled. Volumes are scaled to the café’s five-day week, a trailing partial week is dropped (left in, it made the forecast about 55% too low), and two one-off event weeks are excluded.</p>
+      <figure>
+        <div class="frame"><img src="docs/figures/er-diagram.webp" alt="Entity-relationship diagram with tables for customers, orders, order items, products, categories, ingredients, product ingredients and custom cake requests" width="2000" height="982" loading="lazy"></div>
+        <figcaption>Fig. 2 · Data model linking customers, orders, products and ingredients.</figcaption>
+      </figure>
+
+      <div class="card" style="margin-top:22px">
+        <h3>Data foundation: one shared database</h3>
+        <p class="owner">Sourabh Salunke · database, data cleaning and inventory layer</p>
+        <p>The partner supplied exports as CSV files. Instead of each of us working from a different copy, they were loaded into one <strong>Supabase (PostgreSQL) database</strong> and cleaned with SQL inside it. The whole team now works from the same, consistent source, and the raw files never enter this repository.</p>
+        <figure>
+          <div class="frame"><img src="reports/figures/data_flow.png" alt="Data flow from partner CSV exports into a Supabase PostgreSQL database, where SQL cleaning prepares the sales, ingredients, recipes and inventory tables, which feed replenishment models, a weekly planner model and a dashboard" width="1822" height="840" loading="lazy"></div>
+          <figcaption>Fig. 2b · From partner exports to a weekly inventory plan. Solid boxes are built; dashed boxes are planned.</figcaption>
+        </figure>
+        <p style="margin-top:14px">On top of the sales tables he added an <strong>inventory layer</strong>:</p>
+        <ul class="clean">
+          <li><strong>Ingredients</strong>: each ingredient’s group, shelf life, estimated cost, lead time, replenishment rule and current stock.</li>
+          <li><strong>Recipes</strong> (in progress): how much of each ingredient every menu item uses.</li>
+        </ul>
+        <p><strong>Why the recipes table matters.</strong> The forecast predicts items, but the bakery buys ingredients. The recipes table is the bridge: if the forecast says 100 lattes next week and a latte uses 8 oz of milk, the planner knows to expect about 800 oz of milk. Comparing that expected usage with current stock gives the weekly order plan.</p>
+        <p>Each ingredient follows one of three buying rules, chosen by how fast it spoils and how long it takes to arrive: periodic review for fresh dairy, reorder point for coffee beans and tea, and a visual two-bin rule for packaging (see the inventory framework below).</p>
+        <p class="formula">Next: the SQL cleaning query, the completed recipes table, the weekly planner model, the replenishment rules as backtested Python models, and a dashboard on this site. Ingredient costs are rough estimates until the partner supplies real figures.</p>
+      </div>
+    </section>
+
+    <section id="capture">
+      <div class="label">CAP domain III · Where our data begins</div>
+      <h2>Inventory Capture: a phone scan replaces a paper count</h2>
+      <p class="owner">Abhishek Roushan · barcode scanner app</p>
+      <p>Stock used to be counted on paper and typed into a sheet later, if at all. The scanner is a web app that turns any phone into a stock scanner: staff scan a product, confirm the quantity and an optional expiry date, and the scan is saved as one row, even offline. Stock data now arrives clean, timestamped and ready to plan production from.</p>
+      <figure>
+        <div class="frame"><img src="docs/figures/inventory-capture/flow.png" alt="Before: paper counts typed into a sheet later, if at all. Replaced by five steps: scan, read with four readers where two frames must agree, confirm quantity and expiry, save one row per scan even offline, and use it in the dashboard, API and production plan" width="1600" height="572" loading="lazy"></div>
+        <figcaption>Fig. 3 · Each scan becomes one row: product, barcode, change, on hand, expiry, time and phone.</figcaption>
+      </figure>
+      <div class="grid2" style="margin-top:18px">
+        <div class="card">
+          <h3>One product, one number</h3>
+          <p>A retail barcode (UPC-A in the US, EAN-13 elsewhere) ends in a check digit, so a misread almost always fails the math. The same product can be reported as a 12-, 13- or 14-digit number, so the app converts every read to one standard form: one product is always one row, never three.</p>
+        </div>
+        <div class="card">
+          <h3>Failsafes</h3>
+          <p>Four reading engines are tried in order (the phone’s built-in reader, ZXing in WebAssembly, ZXing in JavaScript, Quagga2). A number only counts when two camera frames agree, and each scan has a unique ID so a retry is never counted twice. If a label won’t scan, staff type the number or add the item with a photo.</p>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:4px">
+        <figure>
+          <div class="frame"><img src="docs/figures/inventory-capture/barcode.png" alt="Three ways a scanner can report the same barcode all map to one saved product; the check digit calculation catches misreads" width="1600" height="529" loading="lazy"></div>
+          <figcaption>Fig. 4 · Three forms of the same barcode become one product; the check digit catches most misreads.</figcaption>
+        </figure>
+        <figure>
+          <div class="frame"><img src="docs/figures/inventory-capture/failsafe.png" alt="Four readers tried in turn, then a manual fallback, and four rules every number must pass before it is saved" width="1600" height="619" loading="lazy"></div>
+          <figcaption>Fig. 5 · Four readers, then a manual fallback. Green checks are the rules every number must pass.</figcaption>
+        </figure>
+      </div>
+      <p style="margin-top:14px"><strong>Free product data.</strong> Product names come from USDA FoodData Central and Open Food Facts, looked up once and remembered. With a free database plan and free hosting, this replaces lookup services that start at about $99 a month. <strong>Built for staff, set by the owner:</strong> big buttons, a beep on every read, one-tap expiry dates, and an admin page for the app’s name, logo, colors and which features staff can use.</p>
+      <figure>
+        <div class="frame"><img src="docs/figures/inventory-capture/screens.png" alt="Four phone screenshots of the scanner on made-up demo data: scanning, quantity and expiry, customized look, and admin settings" width="1600" height="817" loading="lazy"></div>
+        <figcaption>Fig. 6 · The scanner on made-up demo data: scanning, quantity and expiry, a customized look, and the owner’s settings.</figcaption>
+      </figure>
+      <p class="formula">We show the tool, never what it scanned: product lists, scan history, item photos and database keys stay private.</p>
+    </section>
+
+    <section id="method">
+      <div class="label">CAP domains IV–V · Methodology and models</div>
+      <h2>Four connected pieces</h2>
+      <figure>
+        <div class="frame"><img src="docs/figures/methodology-workflow.svg" alt="Five-step workflow: question, data, models, tools, decisions" width="1000" height="230" loading="lazy"></div>
+        <figcaption>Fig. 7 · Project workflow.</figcaption>
+      </figure>
+
+      <div class="card" style="margin-top:22px">
+        <h3>1 · Demand forecast</h3>
+        <p class="owner">Mohinuddin Shaikh · demand forecasting: method, evaluation, reproducibility</p>
+        <p>The forecast works in two steps. First, it predicts <strong>total weekly units</strong> for the whole café as the average of the last 12 normal weeks. Second, it <strong>splits that total across items</strong> using each item’s average share of sales over the same 12 weeks. For weeks further ahead, each new forecast is added to the history and the average recalculated, so one rule covers any number of weeks.</p>
+        <p>The total comes first because single items are noisy: an item selling about five a week swings about 35% by chance alone, while the café’s total swings about 6%. This is <strong>top-down forecasting</strong>, and the item forecasts always add up to the total. Weeks are made comparable first: scaled to five trading days, short weeks set aside, one-off event weeks left out.</p>
+        <p>Each forecast comes with a <strong>likely range</strong> (the 5th to 95th percentile of the model’s own past errors) and a <strong>green, amber or red rating</strong> that says whether to plan from the number, from the range, or with a fixed stock level. It was tested with a <strong>walk-forward evaluation</strong>: from each past week, forecast up to 12 weeks ahead using only earlier data, then compare with what actually sold.</p>
+        <div>
+          <figure>
+            <div class="frame"><img src="reports/figures/forecast_workflow.png" alt="Seven-step workflow: clean the sales lines, build a weekly table, forecast the total, split it across items, add a likely range from past misses, rate each item green, amber or red, then adjust for holidays and export to inventory" loading="lazy"></div>
+            <figcaption>Fig. 8 · How the forecast is built, step by step.</figcaption>
+          </figure>
+          <figure style="max-width:760px">
+            <div class="frame"><img src="reports/figures/forecast_example_synthetic.png" alt="Synthetic example: about 30 weeks of total weekly units with a 12-week average, followed by an eight-week forecast with a shaded likely range" loading="lazy"></div>
+            <figcaption>Fig. 9 · Example on synthetic data: forecast and likely range.</figcaption>
+          </figure>
+        </div>
+        <p><strong>Holidays.</strong> Holiday weeks follow last year’s pattern. If the café was effectively closed that week last year (2 or fewer trading days, like Thanksgiving and Christmas weeks), the forecast is scaled down to match. Otherwise one day is removed for each holiday it was closed last year. The owner can confirm planned closures or openings in the settings; no event calendar is needed, and every adjustment is listed with its reason.</p>
+        <figure style="max-width:760px">
+          <div class="frame"><img src="reports/figures/holiday_example_synthetic.png" alt="Synthetic example: weekly forecast bars from mid-November to early January, with the Thanksgiving and Christmas weeks scaled far down and the New Year week at zero" loading="lazy"></div>
+          <figcaption>Fig. 9b · Synthetic example: holiday weeks follow last year’s pattern.</figcaption>
+        </figure>
+        <p><strong>Hand-off to inventory.</strong> The forecast is exported with recipe names (week, item, forecast, low, high, rating). Hot and iced drinks are split using their sales share. The inventory model (card 2) uses <strong>daily demand = weekly forecast ÷ 7</strong> and <strong>safety stock = high − forecast</strong>.</p>
+        <p><strong>Tested on weeks it never saw.</strong> Besides the walk-forward test, the model can be frozen at a date and scored, without re-running, on every later week. That is harder than real use, where it re-runs every week.</p>
+        <figure style="max-width:760px">
+          <div class="frame"><img src="reports/figures/out_of_sample_synthetic.png" alt="Synthetic example: sales the model saw, a line where it was frozen, then eleven weeks of frozen forecast with a shaded likely range and the unseen actual sales staying inside it" loading="lazy"></div>
+          <figcaption>Fig. 9c · Synthetic example: a frozen forecast scored on 11 later weeks. Results on the real sales follow partner approval.</figcaption>
+        </figure>
+        <p class="terms"><b>WAPE</b> (weighted absolute percentage error): all the units the forecast missed by, divided by all the units actually sold. 36.9% means that for every 100 items sold, the forecast was off by about 37 in total. <b>Walk-forward test:</b> we pretend to stand at many past weeks, forecast using only what was known then, and compare with what really sold. This tests the model the way it will be used.</p>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>2 · Inventory framework: from forecast to purchase orders</h3>
+        <p class="owner">Sun Xuan · inventory models, replenishment logic and procurement pipeline</p>
+        <p>The forecast says how many lattes or pastries will sell. The bakery, though, buys milk by the gallon, beans by the bag and cups by the case. This framework turns predicted sales into <strong>exact order quantities</strong>, while respecting shelf life, supplier lead times and minimum order sizes.</p>
+        <figure>
+          <div class="frame"><img src="docs/figures/inventory-pipeline.svg" alt="Four phases: demand ingestion reads the weekly forecast; BOM explosion multiplies it by recipe usage; each ingredient goes through its class rule; purchase orders are rounded up to whole packs and split into a supermarket list and an online order sheet" width="1000" height="330" loading="lazy"></div>
+          <figcaption>Fig. 7b · From forecast to purchase orders, in four phases. Logged waste feeds back so the system matches the real shelf.</figcaption>
+        </figure>
+        <ol class="steps">
+          <li><strong>Demand ingestion.</strong> Read next week’s forecast for each menu item, for example 150 lattes.</li>
+          <li><strong>BOM explosion.</strong> A bill of materials (the recipe table) says how much of each ingredient one item uses. Multiplying forecast by recipe gives total ingredient demand, such as fluid ounces of milk or ounces of beans.</li>
+          <li><strong>Policy by class.</strong> Each ingredient goes through the buying rule that fits how fast it spoils and how long it takes to arrive (table below).</li>
+          <li><strong>Purchase orders.</strong> Quantities are rounded up to whole packs and minimum orders (10.6 gallons of milk becomes 11) and split by where they are bought: a supermarket run list and an online order sheet.</li>
+        </ol>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Class</th><th>Examples</th><th>Rule</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td>A · Perishables</td><td>Milk, dairy</td><td><strong>Periodic review</strong> at fixed times (e.g. twice a week): order Q = max(0, T − I), with T = (P + L)·d + S</td><td>Buys only what covers the next cycle, so less spoils</td></tr>
+              <tr><td>B · Core dry goods</td><td>Coffee beans, tea</td><td><strong>Reorder point</strong>: order when stock falls to ROP = d·L + SS</td><td>A safety buffer covers shipping delays, so they never run out</td></tr>
+              <tr><td>C · Packaging, drinks</td><td>Cups, lids, straws, cans</td><td><strong>Two-bin / red line</strong>: opening the second bin triggers a reorder</td><td>No counting or data entry for cheap, bulky items</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="formula">d = average daily demand · P = time between reviews · L = supplier lead time · I = stock on hand · S, SS = safety stock · T = order-up-to level</p>
+        <p style="margin-top:12px"><strong>Keeping it honest.</strong> Real consumption is recipe usage plus waste, so staff log closing counts and waste (expired milk, coffee used to calibrate the grinder). New stock goes behind old stock (first in, first out) and open dairy gets a use-by label.</p>
+        <p><strong>Why it matters.</strong> Staff no longer track every item by hand, perishables are topped up precisely instead of by habit, and core items have a buffer against stockouts. It runs today in free tools (Google Sheets and Forms) and moves directly onto the shared database (Fig. 2b), with counts from the scanner.</p>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>3 · Dashboard</h3>
+        <p class="owner">Sourabh Salunke · data cleaning, dashboard and reporting</p>
+        <p>Planned: a dashboard on this site that shows current stock levels and the weekly order plan, reading directly from the shared database (Fig. 2b), so the owner sees what is on the shelf and what to buy in one place.</p>
+        <div class="todo">Screenshot to come once the dashboard is built, using synthetic or approved data.</div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>4 · Online ordering system</h3>
+        <p class="owner">Santiago Velasquez · ordering website: front end, back end and admin portal</p>
+        <p><strong>The problem it solves.</strong> Custom cake orders had no data at all: they arrived by calls, texts and chat messages, so details got lost, prices were worked out by hand each time, and there was no record to learn from. The website replaces those threads with one guided ordering process, and every order is saved in the same structured format (the tables in Fig. 2). That gives the business, and our forecast, a clean source of custom-order data for the first time.</p>
+        <p><strong>How a customer orders.</strong></p>
+        <ol class="steps">
+          <li><strong>Choose a cake</strong> in one of three ways: a ready-made cake from the shop, a cake designed in the seven-step builder, or a quote request for anything unusual.</li>
+          <li><strong>See the price at every step.</strong> The builder draws the cake as it is designed and updates the total with each choice, so there is no back-and-forth about cost.</li>
+          <li><strong>Pick a pickup date.</strong> The calendar greys out days that are too soon (cakes need a week’s notice) and stripes the days the owner has blocked.</li>
+          <li><strong>Send the order.</strong> Before saving, a function in the database checks it again: current prices, item still offered, enough notice and date still open. A customer can’t change a price in the browser and get it accepted.</li>
+          <li><strong>The owner answers</strong> from a private admin portal that needs a password plus a code from an authenticator app. They see orders on a calendar, accept or decline, and block days off. The customer gets an email automatically.</li>
+        </ol>
+        <figure>
+          <div class="frame"><img src="docs/figures/order-flow.svg" alt="Order flow: choose a cake, pick an open date, send the order; a database function checks and saves it; the owner reviews it in the portal and accepts or declines; an email goes to the customer" width="1000" height="470" loading="lazy"></div>
+          <figcaption>Fig. 10 · How an order moves through the system. Top row: what the customer does. Middle: the database checks and stores it. Bottom: what the owner does.</figcaption>
+        </figure>
+
+        <h3 style="margin-top:26px">Screenshots of the site</h3>
+        <p class="formula" style="margin-top:0">Taken from the demo version, which uses a placeholder bakery name, drawn cake images and sample prices. Click any image to see it full size.</p>
+        <div class="shots">
+          <figure>
+            <a class="frame" href="docs/figures/site/1-home.jpg"><img src="docs/figures/site/1-home.jpg" alt="Website home page with the headline Cakes made for your sweetest moments and buttons to build a cake or browse the gallery" width="1280" height="860" loading="lazy"></a>
+            <figcaption><b>Fig. 11a · Home page.</b> The first thing customers see. The menu leads to the three ways to order: shop, cake builder and quote request.</figcaption>
+          </figure>
+          <figure>
+            <a class="frame" href="docs/figures/site/2-shop.jpg"><img src="docs/figures/site/2-shop.jpg" alt="Shop page listing ready-made cakes with a short description and starting price for each" width="1280" height="860" loading="lazy"></a>
+            <figcaption><b>Fig. 11b · Shop.</b> Ready-made cakes with a starting price. Each one opens a page to pick size and flavor and add it to the cart.</figcaption>
+          </figure>
+          <figure>
+            <a class="frame" href="docs/figures/site/3-builder.jpg"><img src="docs/figures/site/3-builder.jpg" alt="Cake builder on step 5 of 7, Color, with a lavender cake preview and a summary of the choices made so far" width="1280" height="860" loading="lazy"></a>
+            <figcaption><b>Fig. 11c · Cake builder.</b> Seven steps on the left (size, flavor, filling, icing, color, message, review). The drawing on the right changes with every choice, along with the summary and price.</figcaption>
+          </figure>
+          <figure>
+            <a class="frame" href="docs/figures/site/4-cart.jpg"><img src="docs/figures/site/4-cart.jpg" alt="Cart with the designed cake, the order total, the deposit amount, contact fields and a calendar where blocked days are striped" width="1280" height="1000" loading="lazy"></a>
+            <figcaption><b>Fig. 11d · Cart and pickup calendar.</b> Total and deposit are shown up front. Grey days are less than a week away, striped days are blocked by the owner, and only open days can be clicked.</figcaption>
+          </figure>
+          <figure>
+            <a class="frame" href="docs/figures/site/5-confirm.jpg"><img src="docs/figures/site/5-confirm.jpg" alt="Order received message with an order number and the pickup date" width="1280" height="860" loading="lazy"></a>
+            <figcaption><b>Fig. 11e · Order received.</b> The customer gets an order number right away. Nothing is charged until the owner accepts the order.</figcaption>
+          </figure>
+          <figure>
+            <a class="frame" href="docs/figures/site/6-quote.jpg"><img src="docs/figures/site/6-quote.jpg" alt="Quote request form with occasion, number of guests, design description, photo upload and a What happens next box" width="1280" height="860" loading="lazy"></a>
+            <figcaption><b>Fig. 11f · Quote request.</b> For designs the builder can’t cover. The customer describes the idea and can upload reference photos; the owner replies with a price.</figcaption>
+          </figure>
+        </div>
+        <p class="formula">The admin portal isn’t pictured: it only works with a real login and would show real customer orders.</p>
+
+        <h3 style="margin-top:26px">How it’s built</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Part</th><th>Technology</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td>Front end</td><td>HTML, CSS and plain JavaScript</td><td>The pages customers use. Works on phones and computers, no app to install.</td></tr>
+              <tr><td>Database</td><td>Supabase (PostgreSQL)</td><td>Stores products, orders, quotes and blocked days.</td></tr>
+              <tr><td>Order checks</td><td>Database functions (RPC)</td><td>Re-check prices, notice and dates before an order is saved.</td></tr>
+              <tr><td>Security</td><td>Row-level security, two-factor login</td><td>Customers can only send orders, never read them. Only the owner, after password and app code, can see them.</td></tr>
+              <tr><td>Emails</td><td>Edge function</td><td>Sends the confirmation or decline message when the owner answers.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:18px"><strong>Why it matters for the project.</strong> The forecast in piece 1 only covers the café, because custom cakes had no history. From now on, every website order is a dated, priced, itemized record, so custom-cake demand can be forecast too, and recipes can turn confirmed orders into ingredient lists for the inventory rules.</p>
+        <a class="btn" href="src/web/index.html">Try the ordering demo →</a>
+        <p class="formula">Runs on synthetic sample data in your browser. No real products, prices or customers.</p>
+      </div>
+    </section>
+
+    <section id="results">
+      <div class="label">CAP domains V–VI · Results</div>
+      <h2>Simple beat complex</h2>
+      <figure>
+        <div class="frame"><img src="docs/figures/model-comparison.svg" alt="Bar chart of forecast error by model: top-down 36.9%, with yearly seasonality 36.9%, 12-week moving average 37.1%, month factors 37.5%, Holt damped trend 39.6%, seasonal blend 44.2%, XGBoost 45.7%, last week carried forward 47.2%, same week last year 56.7%" width="1000" height="480" loading="lazy"></div>
+        <figcaption>Fig. 12 · Forecast error (WAPE) by model. Draft numbers from our project paper (14 past starting weeks, 4 weeks ahead); final results follow partner approval. Adding yearly seasonality did not help (it ties the plain model), so the simpler model is kept. Lower is better. The top-down model is the one we deliver.</figcaption>
+      </figure>
+      <div class="grid2" style="margin-top:12px">
+        <div>
+          <h3>What we found</h3>
+          <ul class="clean">
+            <li>Every model that tried to predict movement lost to the one that estimated the level carefully. XGBoost reached 45.7% with only about 1,260 training rows for 18 series.</li>
+            <li>About 10 points better than repeating last week, and 20 better than the same week last year. High-volume items forecast at roughly 20–30% error.</li>
+            <li>Day of week is the biggest unused signal: Wednesday sells about five times as much as Saturday.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Recommendations</h3>
+          <ul class="clean">
+            <li>Stock up for midweek; the weekend is the weakest stretch.</li>
+            <li>Watch September: the busiest month so far, but with about 18 months of data not yet a confirmed yearly pattern.</li>
+            <li>Plan downtime for late December to early January.</li>
+            <li>Replace habit-based buying with the review and reorder rules.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="next">
+      <div class="label">CAP domains VI–VII · Deployment and life cycle</div>
+      <h2>What comes next</h2>
+      <div class="grid2">
+        <ul class="clean">
+          <li>Log sell-outs and pre-orders, because sales are not demand</li>
+          <li>A daily model with day-of-week features</li>
+          <li>Turn seasonality on once two full years of data exist</li>
+          <li>Validate the inventory rules against real purchases and waste</li>
+          <li>A synthetic scan log so the scanner feeds the dashboard end to end</li>
+          <li>Recipe-based ingredient planning for confirmed cake orders</li>
+          <li>Online deposits for website orders</li>
+        </ul>
+        <div class="card">
+          <h3>Limitations</h3>
+          <p style="margin:0">Sales records show what sold, not what customers wanted when an item ran out. Seasonality needs at least two full years of data. US holidays are now handled automatically; local events and large pre-orders are entered as event multipliers or planned closures. Custom-order history exists only from the website onward.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="team">
+      <div class="label">Team</div>
+      <h2>Who built what</h2>
+      <div class="team">
+        <div class="person"><b>Mohinuddin Shaikh</b><span>Demand forecasting: method, evaluation, reproducibility</span></div>
+        <div class="person"><b>Sourabh Salunke</b><span>Database, data cleaning, inventory layer, dashboard</span></div>
+        <div class="person"><b>Sun Xuan</b><span>Inventory framework, replenishment models</span></div>
+        <div class="person"><b>Santiago Velasquez</b><span>Ordering website: front end, back end, admin portal</span></div>
+        <div class="person"><b>Abhishek Roushan</b><span>Inventory Capture, barcode scanner app</span></div>
+        <div class="person"><b>Prateek Jaiswal</b><span>Faculty mentor</span></div>
+      </div>
+      <p style="margin-top:22px;font-size:14px;color:var(--muted)">Built with Python (pandas, NumPy, SciPy, statsmodels, matplotlib), HTML/CSS/JavaScript, Supabase, and ZXing and Quagga2 for barcode reading. Code and full documentation are in the <a href="README.md">README</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      We thank our industry partner for their time and trust. AI coding assistants helped draft parts of this page and the website and scanner code; the team reviewed and tested every change, and no partner data or names were shared with AI tools. This page contains only aggregate results and synthetic data.
+    </div>
+  </footer>
+</body>
+</html>
