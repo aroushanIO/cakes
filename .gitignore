@@ -32,4 +32,3 @@ __pycache__/
 .vscode/
 .idea/
 .claude/
-.pytest_cache/

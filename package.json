@@ -1,9 +1,9 @@
 {
-  "name": "bakery-demand-forecasting",
+  "name": "bakery-order-management",
   "private": true,
-  "description": "Demand forecasting, inventory planning and online ordering for a small bakery-café.",
+  "description": "Ordering website and admin portal for a small custom-cake bakery (static HTML/CSS/JS + Supabase).",
   "scripts": {
-    "start": "python3 -m http.server 8080",
+    "start": "python3 -m http.server 8080 --directory src/web",
     "db:push": "supabase db push",
     "fn:deploy": "supabase functions deploy respond"
   },

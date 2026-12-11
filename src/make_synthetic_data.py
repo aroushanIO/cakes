@@ -4,9 +4,8 @@ The file has the same generic structure the code expects (one row per item
 sold) but every value is invented: item names, prices, volumes and dates.
 It reproduces the features the method has to handle, not the partner's
 numbers: Monday-to-Friday trading, a slowly drifting sales level, random
-week-to-week variation, US holiday closures (Thanksgiving and Christmas to
-New Year weeks with one trading day, and single-day federal holidays), a
-one-off event week, refunds and open-price custom orders.
+week-to-week variation, a holiday closure, a one-off event week, refunds and
+open-price custom orders.
 
 Usage (from the repository root):
     python src/make_synthetic_data.py            # writes data/synthetic/sample_sales.csv
@@ -31,31 +30,23 @@ ITEMS = {  # item: (category, average share of units, unit price)
 }
 
 
-# days the made-up cafe is closed, so the holiday logic has something to learn from
-CLOSED = {pd.Timestamp(d) for d in [
-    "2024-05-27", "2024-07-04", "2024-09-02",                          # Memorial Day, July 4, Labor Day
-    *pd.date_range("2024-11-26", "2024-11-29"),                        # Thanksgiving week: Monday only
-    *pd.date_range("2024-12-24", "2025-01-03"),                        # Christmas to New Year
-    "2025-05-26", "2025-07-04", "2025-09-01",
-]}
-
-
-def make(start="2024-01-01", weeks=98, base=120.0, seed=7) -> pd.DataFrame:
+def make(start="2024-01-01", weeks=86, base=120.0, seed=7) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     names = list(ITEMS)
     shares = np.array([ITEMS[n][1] for n in names])
     shares = shares / shares.sum()
     level = base
+    closed_week = 51                       # a holiday closure
     event_week = 36                        # a one-off event at about 2.5x normal volume
     rows = []
     for w in range(weeks):
         level = max(40.0, level * np.exp(rng.normal(0.003, 0.03)))     # slow random drift
+        if w == closed_week:
+            continue
         monday = pd.Timestamp(start) + pd.Timedelta(weeks=w)
         mult = 2.5 if w == event_week else 1.0
         for d in range(5):                                             # Monday to Friday
             day = monday + pd.Timedelta(days=d)
-            if day in CLOSED:
-                continue
             day_level = level / 5 * mult * (1.1 if d in (1, 2, 3) else 0.85)
             counts = rng.poisson(day_level * shares)
             for name, n in zip(names, counts):

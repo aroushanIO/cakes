@@ -40,16 +40,6 @@ class Settings:
     level_window: int = 12
     share_window: int = 12
 
-    # holidays and owner overrides (see holidays.py)
-    use_holidays: bool = True
-    planned_closures: list = field(default_factory=list)    # "YYYY-MM-DD"
-    planned_open: list = field(default_factory=list)        # "YYYY-MM-DD", cancels a closure
-    event_multipliers: dict = field(default_factory=dict)   # {"YYYY-MM-DD": 1.3}
-
-    # hand-off to the inventory model (see export.py)
-    inventory_name_map: dict = field(default_factory=dict)  # POS name -> recipe (BOM) name
-    drink_splits: dict = field(default_factory=dict)        # {"Latte": {"Latte (Hot)": 0.78, "Latte (Iced)": 0.22}}
-
     # evaluation
     max_horizon: int = 12
     min_history: int = 26
